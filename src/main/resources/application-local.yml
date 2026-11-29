@@ -1,0 +1,10 @@
+# backend 의 로컬 PostgreSQL(compose)을 같이 쓴다. 스키마는 backend 를 한 번 실행해 만든다.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/moadream
+    username: moadream
+    password: moadream
+
+# backend(8080)와 같이 띄운다.
+server:
+  port: 8081

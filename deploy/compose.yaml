@@ -1,0 +1,7 @@
+services:
+  app:
+    image: ghcr.io/swyp16/backoffice:${TAG:?}
+    env_file: .env
+    ports:
+      - "127.0.0.1:${PORT:?}:8080"
+    restart: unless-stopped

@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: moadream-backoffice
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      # 스키마는 backend 의 Flyway 가 소유한다. 여기서는 검증만 한다.
+      ddl-auto: validate
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            scope: read:user, read:org
+
+server:
+  compression:
+    enabled: true
+  servlet:
+    session:
+      cookie:
+        name: SID
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      host-header: ""
+      port-header: ""
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: false
