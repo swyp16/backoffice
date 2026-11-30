@@ -1,20 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>모아드림 백오피스</title>
-    <link rel="stylesheet" th:href="@{/css/admin.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('홈')}"></head>
 <body>
-<header class="topbar">
-    <strong>모아드림 백오피스</strong>
-    <form th:action="@{/logout}" method="post">
-        <span th:text="${login}">octocat</span>
-        <button type="submit">로그아웃</button>
-    </form>
-</header>
-<main class="page">
-    <h1>홈</h1>
-</main>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="content"></main>
+</div>
 </body>
 </html>
