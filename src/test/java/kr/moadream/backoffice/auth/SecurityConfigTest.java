@@ -39,7 +39,7 @@ class SecurityConfigTest {
     void 로그인하면_홈에_GitHub_아이디가_나온다() {
         assertThat(mvc.get().uri("/").with(oauth2Login().attributes(a -> a.put("login", "octocat"))))
                 .hasStatusOk()
-                .bodyText().contains("octocat");
+                .bodyText().contains("운영 관리자 · octocat", "문의 관리");
     }
 
     @Test

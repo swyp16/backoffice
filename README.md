@@ -52,5 +52,6 @@
 ## 문서
 
 - [코딩 규칙](documents/coding-rules.md): 패키지와 화면, 엔티티와 테이블, CI가 막는 것
+- [디자인 시스템](documents/design-system.md): 토큰, 새 화면 틀, 컴포넌트
 - [브랜치·커밋·PR](documents/git-workflow.md): 이름 규칙, 머지, 승격, 핫픽스, 배포, 알림
 - [ADR](documents/adr/README.md): 트레이드오프가 있었던 결정
