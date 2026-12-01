@@ -134,6 +134,8 @@
 
 `split`은 왼쪽 목록과 오른쪽 패널(`--panel-width`)로 나눈다. 패널은 본문(`panel-body`)과 아래 버튼 줄(`panel-actions`)로 이뤄진다.
 
+`workspace`는 목록과 패널을 본문 높이에 맞춘다. `split`과 함께 쓰면 좁은 화면에서 목록과 패널을 세로로 배치한다. `panel-meta`는 패널 제목 위에 수정일 같은 보조 정보를 표시한다.
+
 ```html
 <div class="split">
     <section class="card">…표…</section>
@@ -165,6 +167,8 @@
 ```
 
 `options`는 라디오를 버튼처럼 보이게 한다. 키보드로 고를 수 있고, 고른 것에 강조색이 든다. 화면에 보이지 않아야 하는 라벨에는 `sr-only`를 붙인다.
+
+`form-field`는 레이블과 입력을 묶고 다음 입력과의 간격을 준다. `table-card` 안에서 `table-title`은 긴 제목을 말줄임하고 `nowrap`은 번호와 날짜를 한 줄로 유지한다. 행에 `is-muted`를 붙이면 숨김 상태를 흐리게 표시한다.
 
 ### 보조 글자
 

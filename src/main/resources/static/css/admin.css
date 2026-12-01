@@ -175,6 +175,48 @@ h1 {
     align-items: start;
 }
 
+.workspace {
+    --workspace-offset: calc(var(--topbar-height) + var(--space-8) * 3 + var(--space-5));
+    min-height: calc(100dvh - var(--workspace-offset));
+    align-items: stretch;
+}
+
+.workspace > .card {
+    min-height: inherit;
+}
+
+@media (max-width: 1200px) {
+    .workspace.split {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+}
+
+@media (max-width: 960px) {
+    .workspace.split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace > .card {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .shell {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .toolbar {
+        flex-wrap: wrap;
+    }
+}
+
 /* 4. 컴포넌트 ------------------------------------------------------------ */
 
 /* 버튼 */
@@ -316,6 +358,15 @@ textarea {
     resize: vertical;
 }
 
+.form-field {
+    margin-bottom: var(--space-5);
+}
+
+.form-field input[type="text"] {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+}
+
 fieldset {
     margin: 0 0 var(--space-5);
     padding: 0;
@@ -418,6 +469,39 @@ tr.is-selected {
     background: var(--color-primary-soft);
 }
 
+[data-link-row] {
+    cursor: pointer;
+}
+
+tr.is-muted {
+    color: var(--color-text-muted);
+    opacity: 0.75;
+}
+
+.table-card {
+    overflow-x: auto;
+}
+
+.table-card table {
+    min-width: calc(var(--space-8) * 8);
+    table-layout: fixed;
+}
+
+.table-card th:not(:nth-child(2)) {
+    width: calc(var(--space-8) * 2);
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.table-title a {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 td.empty {
     padding: var(--space-8) var(--space-3);
     color: var(--color-text-muted);
@@ -433,6 +517,16 @@ td.empty {
 .panel-body {
     flex: 1;
     padding: var(--space-5);
+}
+
+.panel-body h2 {
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-lg);
+}
+
+.panel-meta {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-xs);
 }
 
 .panel-actions {
