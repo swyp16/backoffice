@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('회원 관리')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: sidebar('members')}"></nav>
+    <main class="content">
+        <a class="back-link" th:href="@{/members}">← 회원 목록</a>
+        <h1 class="title-row">
+            <span th:text="${member.name}">김유나</span>
+            <span class="badge" th:classappend="${member.withdrawn} ? 'is-muted' : 'is-soft'"
+                  th:text="${member.withdrawn} ? '탈퇴' : '활동'">활동</span>
+        </h1>
+
+        <section class="card">
+            <dl class="details">
+                <dt>회원 ID</dt>
+                <dd class="mono" th:text="${member.id}">aB3dE5fG7hJ9</dd>
+                <dt>가입 경로</dt>
+                <dd th:text="${member.provider}">카카오</dd>
+                <dt>이메일</dt>
+                <dd th:text="${member.email} ?: '-'">yuna@kakao.com</dd>
+                <dt>가입 일시</dt>
+                <dd th:text="${member.joinedAt}">2026.12.02 10:00</dd>
+                <dt>약관 동의 일시</dt>
+                <dd th:text="${member.termsAgreedAt}">2026.12.02 10:00</dd>
+                <dt>탈퇴 일시</dt>
+                <dd th:text="${member.withdrawnAt} ?: '-'">-</dd>
+            </dl>
+        </section>
+
+        <h2 class="section-title">연 펀딩 <span class="badge is-outline">목업</span></h2>
+        <p class="muted">예시 데이터. 펀딩 개설(14-58)이 들어오면 이 회원이 연 펀딩으로 바꾼다.</p>
+        <section class="card">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">펀딩 이름</th>
+                    <th scope="col">유형</th>
+                    <th scope="col">상태</th>
+                    <th scope="col">모인 금액 / 목표</th>
+                    <th scope="col">마감일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>지윤 생일 선물</td>
+                    <td>친구 몰래</td>
+                    <td><span class="badge is-soft">진행 중</span></td>
+                    <td>87,000원 / 189,000원</td>
+                    <td>2026.12.20</td>
+                </tr>
+                <tr>
+                    <td>노이즈캔슬링 무선 헤드폰</td>
+                    <td>내 위시</td>
+                    <td><span class="badge is-muted">목표 달성</span></td>
+                    <td>389,000원 / 389,000원</td>
+                    <td>2026.12.10</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <h2 class="section-title">참여한 펀딩 <span class="badge is-outline">목업</span></h2>
+        <p class="muted">예시 데이터. 참여 저장(14-65)이 들어오면 이 회원이 참여한 펀딩으로 바꾼다.</p>
+        <section class="card">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">펀딩 이름</th>
+                    <th scope="col">개설자</th>
+                    <th scope="col">보탠 금액</th>
+                    <th scope="col">입금 상태</th>
+                    <th scope="col">참여일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>민호의 캠핑 의자</td>
+                    <td>민호</td>
+                    <td>30,000원</td>
+                    <td><span class="badge is-outline">확인 대기</span></td>
+                    <td>2026.12.01</td>
+                </tr>
+                <tr>
+                    <td>다인 집들이 선물</td>
+                    <td>다인</td>
+                    <td>-</td>
+                    <td><span class="badge is-muted">메시지만</span></td>
+                    <td>2026.11.28</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <h2 class="section-title">탈퇴 처리</h2>
+        <form class="card panel" method="post" th:unless="${member.withdrawn}"
+              th:action="@{/members/{id}/withdraw(id=${member.id})}">
+            <div class="panel-body">
+                <ul class="notes">
+                    <li>이름을 '탈퇴한 사용자'로 바꾸고 이메일을 지운다.</li>
+                    <li>곧 로그아웃되고, 같은 계정으로 다시 가입하면 새 회원이 된다.</li>
+                    <li>참여 금액·메시지 기록은 남는다.</li>
+                </ul>
+                <label class="check"><input type="checkbox" name="confirm" value="true" required> 되돌릴 수 없음을 확인함</label>
+            </div>
+            <div class="panel-actions">
+                <button type="submit" class="button is-danger">탈퇴 처리</button>
+            </div>
+        </form>
+        <p class="muted" th:if="${member.withdrawn}">탈퇴한 회원</p>
+    </main>
+</div>
+</body>
+</html>

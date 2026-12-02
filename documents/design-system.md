@@ -23,6 +23,7 @@
 | | `--color-text-muted` | `#6b7684` | 보조 글자, 표 머리글 |
 | | `--color-text-inverse` | `#ffffff` | 어두운 바탕 위 글자 |
 | | `--color-border` | `#e5e8eb` | 테두리, 구분선 |
+| | `--color-danger` | `#8a3a62` | 되돌릴 수 없는 동작 버튼(Figma `color/error-text`) |
 | 글자 | `--text-xs` ~ `--text-xl` | 12, 14, 15, 17, 20px | 15px이 본문 |
 | 간격 | `--space-1` ~ `--space-8` | 4, 8, 12, 16, 20, 24, 32, 48px | |
 | 모서리 | `--radius-sm`, `-md`, `-lg`, `-pill` | 8, 10, 12, 999px | 선택 버튼, 입력칸·메뉴, 카드, 버튼·칩·배지 |
@@ -40,7 +41,7 @@
    <body>
    <header th:replace="~{fragments/layout :: topbar}"></header>
    <div class="shell">
-       <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+       <nav th:replace="~{fragments/layout :: sidebar('inquiries')}"></nav>
        <main class="content">
            <h1>문의 관리</h1>
        </main>
@@ -49,10 +50,11 @@
    </html>
    ```
 
-3. 왼쪽 메뉴에서 그 화면의 `<span class="menu-item is-disabled">`를 링크로 바꾼다. 지금 보고 있는 화면을 표시해야 하면 `sidebar`가 인자(예: `sidebar('inquiries')`)를 받게 하고, 해당 링크에 `is-active`와 `aria-current="page"`를 붙인다.
+3. 왼쪽 메뉴에서 그 화면의 `<span class="menu-item is-disabled">`를 링크로 바꾼다. `sidebar`는 지금 화면의 이름(예: `sidebar('members')`)을 받아, 같은 이름의 링크에 `is-active`와 `aria-current="page"`를 붙인다.
 
    ```html
-   <a class="menu-item is-active" aria-current="page" th:href="@{/inquiries}">문의 관리 <span class="count">5</span></a>
+   <a class="menu-item" th:classappend="${active == 'members'} ? 'is-active'"
+      th:aria-current="${active == 'members'} ? 'page'" th:href="@{/members}">회원 관리</a>
    ```
 
 4. 로그인, 권한 없음, 오류처럼 한 줄만 보이는 화면은 레이아웃 없이 `<main class="notice">`에 제목만 둔다.
@@ -63,11 +65,12 @@
 
 ```html
 <button type="submit" class="button is-primary">저장</button>
+<button type="submit" class="button is-danger">탈퇴 처리</button>
 <button type="reset" class="button">변경 취소</button>
 <button type="submit" class="link-button">로그아웃</button>
 ```
 
-링크도 같은 모양이 필요하면 `<a class="button">`을 쓴다.
+링크도 같은 모양이 필요하면 `<a class="button">`을 쓴다. `is-danger`는 되돌릴 수 없는 동작에만 쓰고, 폼에 확인 체크(`required`)를 함께 둔다.
 
 ### 배지와 개수
 
@@ -165,6 +168,38 @@
 ```
 
 `options`는 라디오를 버튼처럼 보이게 한다. 키보드로 고를 수 있고, 고른 것에 강조색이 든다. 화면에 보이지 않아야 하는 라벨에는 `sr-only`를 붙인다.
+
+### 표 아래 줄과 페이지
+
+건수는 왼쪽, 페이지 링크는 오른쪽이다. 페이지가 하나면 링크를 두지 않는다.
+
+```html
+<div class="list-footer">
+    <span class="muted">27명</span>
+    <nav class="pagination" aria-label="페이지">
+        <a href="/members">이전</a>
+        <a class="is-active" aria-current="page" href="/members?page=2">2</a>
+    </nav>
+</div>
+```
+
+### 상세 화면
+
+목록으로 돌아가는 링크, 제목 줄, 항목 표(`details`), 절 제목(`section-title`)으로 만든다.
+
+```html
+<a class="back-link" th:href="@{/members}">← 회원 목록</a>
+<h1 class="title-row">김유나 <span class="badge is-soft">활동</span></h1>
+<section class="card">
+    <dl class="details">
+        <dt>회원 ID</dt>
+        <dd class="mono">aB3dE5fG7hJ9</dd>
+    </dl>
+</section>
+<h2 class="section-title">연 펀딩 <span class="badge is-outline">목업</span></h2>
+```
+
+안내 목록은 `notes`, 체크 하나는 `check`, ID 같은 고정폭 글자는 `mono`를 쓴다.
 
 ### 보조 글자
 

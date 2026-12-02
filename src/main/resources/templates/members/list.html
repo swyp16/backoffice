@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('회원 관리')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: sidebar('members')}"></nav>
+    <main class="content">
+        <h1>회원 관리</h1>
+        <div class="toolbar">
+            <nav class="chips" aria-label="상태">
+                <a th:each="chip : ${result.chips}" class="chip" th:classappend="${chip.active} ? 'is-active'"
+                   th:aria-current="${chip.active} ? 'true'" th:href="${chip.url}"
+                   th:text="|${chip.label} ${chip.count}|">전체 0</a>
+            </nav>
+            <form method="get" th:action="@{/members}">
+                <input type="hidden" name="status" th:if="${query.status != null}" th:value="${query.status}">
+                <label class="field-inline">검색
+                    <input type="search" name="q" th:value="${query.q}" placeholder="이름, 이메일, 회원 ID">
+                </label>
+                <label class="field-inline">가입 경로
+                    <select name="provider">
+                        <option value="">전체</option>
+                        <option th:each="p : ${providers}" th:value="${p}" th:text="${p.label}"
+                                th:selected="${p == query.provider}">구글</option>
+                    </select>
+                </label>
+                <label class="field-inline">정렬
+                    <select name="sort">
+                        <option value="newest" th:selected="${query.sort == 'newest'}">가입일 최신순</option>
+                        <option value="oldest" th:selected="${query.sort == 'oldest'}">가입일 오래된순</option>
+                    </select>
+                </label>
+                <button type="submit" class="button">적용</button>
+            </form>
+        </div>
+        <section class="card">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">회원 ID</th>
+                    <th scope="col">이름</th>
+                    <th scope="col">이메일</th>
+                    <th scope="col">가입 경로</th>
+                    <th scope="col">상태</th>
+                    <th scope="col" th:aria-sort="${query.sort == 'oldest'} ? 'ascending' : 'descending'">가입일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${result.rows}">
+                    <td class="mono" th:text="${m.id}">aB3dE5fG7hJ9</td>
+                    <td><a th:href="@{/members/{id}(id=${m.id})}" th:text="${m.name}">김유나</a></td>
+                    <td th:text="${m.email} ?: '-'">yuna@kakao.com</td>
+                    <td th:text="${m.provider}">카카오</td>
+                    <td><span class="badge" th:classappend="${m.withdrawn} ? 'is-muted' : 'is-soft'"
+                              th:text="${m.withdrawn} ? '탈퇴' : '활동'">활동</span></td>
+                    <td th:text="${m.joinedAt}">2026.12.02 10:00</td>
+                </tr>
+                <tr th:if="${result.rows.isEmpty()}">
+                    <td class="empty" colspan="6">회원 없음</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+        <div class="list-footer">
+            <span class="muted" th:text="|${result.total}명|">0명</span>
+            <nav class="pagination" aria-label="페이지" th:if="${result.totalPages > 1}">
+                <a th:if="${result.page > 1}" th:href="${query.pageUrl(result.page - 1)}">이전</a>
+                <a th:each="n : ${result.pageNumbers()}" th:href="${query.pageUrl(n)}" th:text="${n}"
+                   th:classappend="${n == result.page} ? 'is-active'"
+                   th:aria-current="${n == result.page} ? 'page'">1</a>
+                <a th:if="${result.page < result.totalPages}" th:href="${query.pageUrl(result.page + 1)}">다음</a>
+            </nav>
+        </div>
+    </main>
+</div>
+</body>
+</html>

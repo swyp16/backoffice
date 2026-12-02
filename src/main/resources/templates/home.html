@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments/layout :: topbar}"></header>
 <div class="shell">
-    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <nav th:replace="~{fragments/layout :: sidebar('home')}"></nav>
     <main class="content"></main>
 </div>
 </body>
