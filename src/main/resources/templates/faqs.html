@@ -7,7 +7,10 @@
     <nav th:replace="~{fragments/layout :: sidebar('faqs')}"></nav>
     <main class="content">
         <h1>FAQ 관리</h1>
-        <div class="toolbar">
+        <p th:if="${successMessage != null}" role="status" th:text="${successMessage}"></p>
+        <p th:if="${actionError != null}" role="alert" th:text="${actionError}"></p>
+        <p th:if="${listError != null}" role="alert" th:text="${listError}"></p>
+        <div class="toolbar" th:if="${page != null}">
             <nav class="chips" aria-label="노출 여부">
                 <a class="chip" th:classappend="${filter == 'ALL'} ? 'is-active' : ''"
                    th:attr="aria-current=${filter == 'ALL' ? 'true' : null}"
@@ -22,7 +25,7 @@
             <a class="button is-primary" th:href="@{/faqs(filter=${filter},create=true)}">FAQ 등록</a>
         </div>
         <div class="workspace" th:classappend="${form != null} ? 'split' : ''">
-            <section class="card table-card" aria-label="FAQ 목록">
+            <section th:if="${page != null}" class="card table-card" aria-label="FAQ 목록">
                 <table>
                     <thead>
                     <tr>
@@ -34,12 +37,12 @@
                     </thead>
                     <tbody>
                     <tr th:each="row : ${page.rows}" data-link-row
-                        th:classappend="|${row.visible ? '' : 'is-muted'} ${page.selected?.id == row.id ? 'is-selected' : ''}|">
+                        th:classappend="|${row.visible ? '' : 'is-muted'} ${editId == row.id ? 'is-selected' : ''}|">
                         <td class="muted nowrap" th:text="${row.number}"></td>
                         <td class="table-title">
                             <a th:href="@{/faqs(filter=${filter},id=${row.id})}" th:text="${row.question}"
                                th:title="${row.question}"
-                               th:attr="aria-current=${page.selected?.id == row.id ? 'true' : null}"></a>
+                               th:attr="aria-current=${editId == row.id ? 'true' : null}"></a>
                         </td>
                         <td class="muted nowrap" th:text="${row.updatedAt}"></td>
                         <td><span class="badge" th:classappend="${row.visible ? 'is-soft' : 'is-muted'}"
@@ -52,44 +55,38 @@
                 </table>
             </section>
 
-            <form th:if="${form != null}" class="card panel" method="post" data-required-text-form
-                  aria-labelledby="panel-title"
-                  th:action="${page.selected == null} ? @{/faqs(filter=${filter})}
-                  : @{/faqs/{id}(id=${page.selected.id},filter=${filter})}">
-                <div class="panel-body">
-                    <p th:if="${page.selected != null}" class="panel-meta muted"
-                       th:text="|${page.selected.number} · 최근 수정 ${page.selected.updatedAt}|"></p>
-                    <h2 id="panel-title" th:text="${page.selected == null ? 'FAQ 등록' : 'FAQ 수정'}">FAQ 등록</h2>
-                    <p th:if="${formError != null}" role="alert" th:text="${formError}"></p>
-                    <div class="form-field">
-                        <label class="field" for="question">질문</label>
-                        <input type="text" id="question" name="question" required th:value="${form.question}"
-                               placeholder="사용자에게 보일 질문을 적어 주세요">
-                    </div>
-                    <div class="form-field">
-                        <label class="field" for="answer">답변</label>
-                        <textarea id="answer" name="answer" rows="5" required th:text="${form.answer}"
-                                  placeholder="질문에 대한 답변을 적어 주세요"></textarea>
-                    </div>
-                    <fieldset>
-                        <legend>노출 여부</legend>
-                        <div class="options">
-                            <label class="option">
-                                <input type="radio" name="visible" value="true" required
-                                       th:checked="${form.visible == true}"> 노출
-                            </label>
-                            <label class="option">
-                                <input type="radio" name="visible" value="false" required
-                                       th:checked="${form.visible == false}"> 숨김
-                            </label>
+            <div th:if="${form != null}" class="card panel">
+                <form method="post" data-required-text-form
+                      aria-labelledby="panel-title"
+                      th:action="${editId == null} ? @{/faqs(filter=${filter})}
+                      : @{/faqs/{id}(id=${editId},filter=${filter})}">
+                    <div class="panel-body">
+                        <p th:if="${selected != null}" class="panel-meta muted"
+                           th:text="|${selected.number} · 최근 수정 ${selected.updatedAt}|"></p>
+                        <h2 id="panel-title" th:text="${editId == null ? 'FAQ 등록' : 'FAQ 수정'}">FAQ 등록</h2>
+                        <p th:if="${formError != null}" role="alert" th:text="${formError}"></p>
+                        <div class="form-field">
+                            <label class="field" for="question">질문</label>
+                            <input type="text" id="question" name="question" required th:value="${form.question}"
+                                   placeholder="사용자에게 보일 질문을 적어 주세요">
                         </div>
-                    </fieldset>
-                </div>
-                <div class="panel-actions">
-                    <a class="button" th:href="@{/faqs(filter=${filter})}">취소</a>
-                    <button type="submit" class="button is-primary" th:disabled="${!form.isValid()}">저장</button>
-                </div>
-            </form>
+                        <div class="form-field">
+                            <label class="field" for="answer">답변</label>
+                            <textarea id="answer" name="answer" rows="5" required th:text="${form.answer}"
+                                      placeholder="질문에 대한 답변을 적어 주세요"></textarea>
+                        </div>
+                    </div>
+                    <div class="panel-actions">
+                        <a class="button" th:href="@{/faqs(filter=${filter})}">취소</a>
+                        <button type="submit" class="button is-primary" th:disabled="${!form.isValid()}">저장</button>
+                    </div>
+                </form>
+                <form th:if="${selected != null}" class="panel-actions" method="post"
+                      th:action="@{/faqs/{id}/visibility(id=${selected.id},filter=${filter})}">
+                    <button class="button" type="submit" name="visible" th:value="${!selected.visible}"
+                            th:text="${selected.visible ? '숨김' : '재노출'}">숨김</button>
+                </form>
+            </div>
         </div>
     </main>
 </div>

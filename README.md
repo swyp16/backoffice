@@ -1,6 +1,6 @@
 # moadream backoffice
 
-운영자가 쓰는 관리 화면이다. 서비스와 같은 DB를 쓰고, 스키마는 backend가 소유한다.
+운영자가 쓰는 관리 화면이다. 공유 DB를 사용하는 업무의 스키마는 backend가 소유한다. FAQ 관리는 backend 관리자 API를 사용한다.
 
 | 항목 | 버전 |
 |---|---|
@@ -48,6 +48,18 @@
 | `production` | 운영 서버 |
 
 `develop`, `production`의 DB 접속 정보는 환경변수(`SPRING_DATASOURCE_URL` 등)로 넣는다. 비밀값은 repo에 두지 않는다.
+
+## FAQ 관리자 API
+
+FAQ 메뉴와 경로는 기본 비활성화 상태다. 관리자 HTTP 계약 및 서비스 간 인증이 준비된 뒤에만 `BACKOFFICE_FAQ_ENABLED=true`를 설정한다. 활성화 시 `faqServiceAuthentication` 이름의 `ClientHttpRequestInterceptor` 빈과 `BACKOFFICE_FAQ_BASE_URL`이 모두 필요하다. 인증 빈은 확정된 서비스 자격 증명을 적용해야 한다. 운영자 로그인은 기존 GitHub 조직 멤버십 검사를 사용한다.
+
+| 환경변수 | 설명 |
+|---|---|
+| `BACKOFFICE_FAQ_BASE_URL` | 백엔드 기본 URL |
+| `BACKOFFICE_FAQ_CONNECT_TIMEOUT` | 연결 제한 시간, 기본 2초 |
+| `BACKOFFICE_FAQ_READ_TIMEOUT` | 응답 읽기 제한 시간, 기본 5초 |
+
+FAQ 계층 테스트는 포트 대역 또는 모의 HTTP 서버로 실행한다. 실제 백엔드 관리자 API를 통한 연동 검증은 관리자 경로 등록과 인증 적용 뒤에 진행한다.
 
 ## 문서
 

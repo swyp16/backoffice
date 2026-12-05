@@ -21,7 +21,8 @@
     <span class="menu-item is-disabled" aria-disabled="true">문의 관리</span>
     <span class="menu-item is-disabled" aria-disabled="true">펀딩 관리</span>
     <span class="menu-item is-disabled" aria-disabled="true">회원 관리</span>
-    <a class="menu-item" th:classappend="${active == 'faqs'} ? 'is-active' : ''"
+    <a class="menu-item" th:if="${@environment.getProperty('backoffice.faq.enabled', 'false').equalsIgnoreCase('true')}"
+       th:classappend="${active == 'faqs'} ? 'is-active' : ''"
        th:attr="aria-current=${active == 'faqs' ? 'page' : null}" th:href="@{/faqs}">FAQ 관리</a>
 </nav>
 </body>

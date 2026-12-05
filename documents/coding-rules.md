@@ -15,7 +15,7 @@
 
 - 스키마는 backend의 Flyway가 소유한다. 여기서는 테이블을 만들거나 바꾸지 않고, 기동할 때 엔티티와 맞는지 검증만 한다(`ddl-auto: validate`).
 - 엔티티는 backend [코딩 규칙](https://github.com/swyp16/backend/blob/develop/documents/coding-rules.md)의 엔티티와 테이블 절을 그대로 따른다. `BaseEntity`·`NanoId`·`CommonConfig`(Clock, KST)는 backend와 같은 코드다.
-- 쓰기는 JPA로 하고, 트랜잭션은 서비스가 연다.
+- 백오피스가 쓰기를 담당하는 테이블은 JPA를 사용하고 서비스에서 트랜잭션을 연다. FAQ는 백엔드 관리자 API를 호출하며, 백엔드 FAQ 업무가 쓰기와 트랜잭션을 담당한다.
 - 테스트 DB는 같은 이름의 backend 브랜치 마이그레이션(`../backend`)과 테스트 전용 마이그레이션(`src/test/resources/db/migration`)으로 만든다. 엔티티는 backend 마이그레이션이 먼저 있어야 테스트를 통과한다.
 - 테이블에 쓰는 기능을 만들면 backend 코딩 규칙의 테이블 쓰기 담당 표에 `backoffice`로 적는다.
 

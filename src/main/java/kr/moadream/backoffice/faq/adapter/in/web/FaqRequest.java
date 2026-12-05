@@ -1,9 +1,9 @@
-package kr.moadream.backoffice.faq;
+package kr.moadream.backoffice.faq.adapter.in.web;
 
-record FaqRequest(String question, String answer, Boolean visible) {
+record FaqRequest(String question, String answer) {
 
     public boolean isValid() {
-        return hasText(question) && hasText(answer) && visible != null;
+        return hasText(question) && hasText(answer);
     }
 
     private static boolean hasText(String value) {

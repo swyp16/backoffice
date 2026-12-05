@@ -40,7 +40,7 @@
    <body>
    <header th:replace="~{fragments/layout :: topbar}"></header>
    <div class="shell">
-       <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+       <nav th:replace="~{fragments/layout :: sidebar('inquiries')}"></nav>
        <main class="content">
            <h1>문의 관리</h1>
        </main>
@@ -49,7 +49,7 @@
    </html>
    ```
 
-3. 왼쪽 메뉴에서 그 화면의 `<span class="menu-item is-disabled">`를 링크로 바꾼다. 지금 보고 있는 화면을 표시해야 하면 `sidebar`가 인자(예: `sidebar('inquiries')`)를 받게 하고, 해당 링크에 `is-active`와 `aria-current="page"`를 붙인다.
+3. 왼쪽 메뉴에서 그 화면의 `<span class="menu-item is-disabled">`를 링크로 바꾼다. 공통 `sidebar`에는 현재 화면을 나타내는 인자(예: `sidebar('inquiries')`)를 전달하고, 해당 링크에 `is-active`와 `aria-current="page"`를 붙인다.
 
    ```html
    <a class="menu-item is-active" aria-current="page" th:href="@{/inquiries}">문의 관리 <span class="count">5</span></a>
