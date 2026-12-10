@@ -10,7 +10,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 public record MemberSearchRequest(String q, Provider provider, MemberStatus status, Integer page) {
 
     static final int Q_MAX_LENGTH = 100;
-    /** 제어문자(탭, 줄바꿈, NUL 등)가 없어야 한다. backend와 같은 규칙이다. */
+    /** 앞뒤 공백을 떼기 전의 원문에 제어문자(탭, 줄바꿈, NUL 등)가 없어야 한다. backend와 같은 규칙이다. */
     static final Pattern Q_PATTERN = Pattern.compile("\\P{Cc}*");
 
     public MemberSearchRequest {
