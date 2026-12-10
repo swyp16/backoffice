@@ -28,9 +28,10 @@ class MemberController {
     }
 
     @GetMapping
-    String list(@ModelAttribute("query") MemberSearchRequest query, Model model) {
+    String list(@RequestParam(required = false) String q, @ModelAttribute("query") MemberSearchRequest query,
+            Model model) {
         if (query.q().length() > MemberSearchRequest.Q_MAX_LENGTH
-                || !MemberSearchRequest.Q_PATTERN.matcher(query.q()).matches()) {
+                || q != null && !MemberSearchRequest.Q_PATTERN.matcher(q).matches()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         model.addAttribute("result", memberService.search(query));

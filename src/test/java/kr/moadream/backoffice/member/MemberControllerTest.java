@@ -150,7 +150,8 @@ class MemberControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"a\tb", "a\rb", "a\nb", "a\u0000b", "a\u007Fb", "a\u0085b"})
+    @ValueSource(strings = {"a\tb", "a\rb", "a\nb", "a\u0000b", "a\u007Fb", "a\u0085b", "\tyuna", "yuna\n", "\t",
+            "\u0000"})
     void 검색어에_제어문자가_있으면_backend를_부르지_않고_400이다(String q) {
         assertThat(mvc.get().uri("/members").param("q", q).with(operator())).hasStatus(HttpStatus.BAD_REQUEST);
     }
