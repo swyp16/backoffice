@@ -16,10 +16,9 @@ reviews:
   path_instructions:
     - path: "src/main/java/**/*.java"
       instructions: |
-        Checkstyle, ArchUnit 이 CI 에서 이미 막는 규칙(들여쓰기, import, LocalDateTime, DTO 의 엔티티 의존,
-        컨트롤러의 Repository·엔티티 의존과 @Transactional, 도메인 사이 패키지 순환, 현재 시각 직접 호출,
-        BaseEntity 상속과 PK, 이름이 Amount·Price 로 끝나는 필드의 타입, enum 저장 방식)은 지적하지 않는다.
-        금액인데 이름이 Amount·Price 로 끝나지 않는 필드는 지적한다. SQL 문자열을 실행하거나 이어 붙여 만들면 지적한다.
+        Checkstyle, ArchUnit 이 CI 에서 이미 막는 규칙(들여쓰기, import, LocalDateTime, 도메인 사이 패키지 순환,
+        현재 시각 직접 호출, 이름이 Amount·Price 로 끝나는 필드의 타입)은 지적하지 않는다.
+        금액인데 이름이 Amount·Price 로 끝나지 않는 필드는 지적한다.
         아래도 본다.
 
         1. 책임: 한 클래스나 메서드가 너무 많은 일을 하지 않는지. 나눠야 한다면 어떻게 나눌지 제안한다.
@@ -27,7 +26,7 @@ reviews:
            더 단순한 방법이 있는지.
         3. 이름: 메서드, 변수, 클래스 이름이 같은 패키지와 기존 코드의 이름 짓는 방식과 맞는지.
         4. 컨트롤러: 조건 분기, 계산, 상태 변경 같은 비즈니스 로직이 컨트롤러에 들어가지 않았는지.
-        5. 뷰 이름: 컨트롤러가 요청 값이나 DB 값으로 뷰 이름을 만들면 지적한다.
+        5. 뷰 이름: 컨트롤러가 요청 값이나 API 응답 값으로 뷰 이름을 만들면 지적한다.
     - path: "src/main/resources/templates/**/*.html"
       instructions: |
         이스케이프하지 않는 출력(th:utext, [(...)])과 전처리(__${...}__)는 CI 가 막는다. 인라인 스크립트·스타일(<script> 본문, style 속성, on* 속성)은 지적한다.

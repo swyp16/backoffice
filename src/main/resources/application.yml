@@ -4,11 +4,11 @@ spring:
   threads:
     virtual:
       enabled: true
-  jpa:
-    open-in-view: false
-    hibernate:
-      # 스키마는 backend 의 Flyway 가 소유한다. 여기서는 검증만 한다.
-      ddl-auto: validate
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 5s
+      redirects: dont-follow
   security:
     oauth2:
       client:
