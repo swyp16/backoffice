@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('FAQ 관리')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: sidebar('faqs')}"></nav>
+    <main class="content">
+        <h1>FAQ 관리</h1>
+        <div class="toolbar">
+            <nav class="chips" aria-label="노출 상태">
+                <a th:each="chip : ${result.chips}" class="chip" th:classappend="${chip.active} ? 'is-active'"
+                   th:aria-current="${chip.active} ? 'true'" th:href="${chip.url}"
+                   th:text="|${chip.label} ${chip.count}|">전체 0</a>
+            </nav>
+            <a class="button" th:if="${result.selected != null}" th:href="${query.url(query.status, null)}">새 FAQ 등록</a>
+        </div>
+        <div class="split">
+            <div>
+                <section class="card">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th scope="col">질문</th>
+                            <th scope="col">상태</th>
+                            <th scope="col">수정 일시</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="f : ${result.rows}" th:classappend="${f.id == query.id} ? 'is-selected'">
+                            <td><a th:href="${query.url(query.status, f.id)}" th:text="${f.question}">송금은 언제 확인되나요?</a></td>
+                            <td><span class="badge" th:classappend="${f.visible} ? 'is-soft' : 'is-muted'"
+                                      th:text="${f.visible} ? '노출' : '숨김'">노출</span></td>
+                            <td th:text="${f.updatedAt}">2026.12.05 15:00</td>
+                        </tr>
+                        <tr th:if="${result.rows.isEmpty()}">
+                            <td class="empty" colspan="3">FAQ 없음</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </section>
+                <div class="list-footer">
+                    <span class="muted" th:text="|${result.rows.size()}건 · 표시 순서|">0건 · 표시 순서</span>
+                </div>
+            </div>
+            <form class="card panel" method="post"
+                  th:action="${result.selected == null} ? @{/faqs} : @{/faqs/{id}(id=${result.selected.id})}">
+                <div class="panel-body">
+                    <input type="hidden" name="status" th:if="${result.selected != null and query.status != null}"
+                           th:value="${query.status}">
+                    <p class="muted" th:if="${result.selected == null}">새 FAQ · 등록하면 바로 노출된다</p>
+                    <p class="muted" th:if="${result.selected != null}"
+                       th:text="|FAQ 수정 · ${result.selected.visible ? '노출' : '숨김'} · ${result.selected.updatedAt}|">FAQ 수정 · 노출</p>
+                    <p class="muted" role="alert" th:if="${invalid}">저장하지 못함. 질문과 답변은 비울 수 없고, 질문은 50자·답변은 500자까지다.</p>
+                    <label class="field" for="question">질문</label>
+                    <textarea id="question" name="question" rows="2" maxlength="50" required
+                              th:text="${form.question}"></textarea>
+                    <p class="hint">최대 50자</p>
+                    <label class="field" for="answer">답변</label>
+                    <textarea id="answer" name="answer" rows="10" maxlength="500" required
+                              th:text="${form.answer}"></textarea>
+                    <p class="hint">최대 500자</p>
+                </div>
+                <div class="panel-actions">
+                    <button type="submit" class="button" form="visibility" th:if="${result.selected != null}"
+                            th:text="${result.selected.visible} ? '숨기기' : '노출하기'">숨기기</button>
+                    <button type="reset" class="button">변경 취소</button>
+                    <button type="submit" class="button is-primary"
+                            th:text="${result.selected == null} ? '등록' : '저장'">등록</button>
+                </div>
+            </form>
+        </div>
+        <form id="visibility" method="post" th:if="${result.selected != null}"
+              th:action="@{/faqs/{id}/visibility(id=${result.selected.id})}">
+            <input type="hidden" name="visible" th:value="${!result.selected.visible}">
+            <input type="hidden" name="status" th:if="${query.status != null}" th:value="${query.status}">
+        </form>
+    </main>
+</div>
+</body>
+</html>
