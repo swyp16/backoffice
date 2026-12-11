@@ -54,11 +54,11 @@
                     <p class="muted" role="alert" th:if="${invalid}">저장하지 못함. 질문과 답변은 비울 수 없고, 질문은 50자·답변은 500자까지다.</p>
                     <label class="field" for="question">질문</label>
                     <textarea id="question" name="question" rows="2" maxlength="50" required
-                              th:text="${form.question}"></textarea>
+                              th:text="${'&#10;' + (form.question ?: '')}"></textarea>
                     <p class="hint">최대 50자</p>
                     <label class="field" for="answer">답변</label>
                     <textarea id="answer" name="answer" rows="10" maxlength="500" required
-                              th:text="${form.answer}"></textarea>
+                              th:text="${'&#10;' + (form.answer ?: '')}"></textarea>
                     <p class="hint">최대 500자</p>
                 </div>
                 <div class="panel-actions">
