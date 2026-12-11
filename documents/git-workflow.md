@@ -55,4 +55,4 @@
 ## 알림
 
 - 디스코드 알림은 PR 생성, `develop`·`production`·`main` 반영, `v*` 태그 생성 때 간다(`.github/workflows/discord.yml`, 시크릿 `DISCORD_WEBHOOK_URL`). 배포 잡이 단 태그는 알리지 않는다.
-- `production`의 `deploy` 잡이 끝나면 결과(완료·실패)를 같은 시크릿으로 알린다. `check`가 실패해 배포 잡이 돌지 않으면 알리지 않는다.
+- `develop`·`production`에 push된 커밋의 `check`나 배포가 실패하거나 시간 초과로 중단되면 CI의 `notify` 잡이 같은 시크릿으로 알린다. `production`은 배포 완료도 알린다. 손으로 취소한 실행은 알리지 않는다.
