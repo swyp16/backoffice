@@ -303,6 +303,7 @@ h1 {
 
 input[type="text"],
 input[type="search"],
+input[type="date"],
 select,
 textarea {
     padding: var(--space-2) var(--space-3);
@@ -540,6 +541,28 @@ td.empty {
 .mono {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: var(--text-sm);
+}
+
+/* 긴 글(약관 원문): 줄바꿈과 공백을 그대로 보인다 */
+.long-text {
+    padding: var(--space-5);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* 안내: 폼 오류, 놓치면 안 되는 상태 */
+.alert {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-danger);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-danger);
+    font-size: var(--text-sm);
+}
+
+input[type="date"] {
+    margin-bottom: var(--space-5);
 }
 
 /* 5. 단독 화면: 로그인, 권한 없음, 오류처럼 한 줄만 보이는 화면 ----------- */

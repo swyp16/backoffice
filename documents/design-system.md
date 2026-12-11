@@ -206,3 +206,14 @@
 ```html
 <p class="muted">Q-1035 · 송금 및 입금 확인 · 11.19 18:47</p>
 ```
+
+### 긴 글과 안내
+
+줄바꿈이 있는 긴 글(약관 원문)은 `long-text`에 `th:text`로 넣는다. 줄바꿈과 공백이 그대로 보인다. 폼 오류나 놓치면 안 되는 상태는 `alert`로 보인다. 날짜는 `<input type="date">`를 쓴다.
+
+```html
+<p class="alert">등록 전에는 회원 가입이 되지 않음</p>
+<section class="card">
+    <div class="long-text" th:text="${terms.content}">원문</div>
+</section>
+```

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('약관 관리')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: sidebar('terms')}"></nav>
+    <main class="content">
+        <a class="back-link" th:href="@{/terms(type=${terms.type})}">← 약관 목록</a>
+        <h1 class="title-row">
+            <span th:text="|${terms.type.label} 버전 ${terms.version}|">이용약관 버전 2</span>
+            <span class="badge" th:classappend="${terms.active} ? 'is-soft' : 'is-muted'"
+                  th:text="${terms.active} ? '지금 버전' : '지난 버전'">지금 버전</span>
+        </h1>
+
+        <section class="card">
+            <dl class="details">
+                <dt>약관 ID</dt>
+                <dd class="mono" th:text="${terms.id}">a1B2c3D4e5F6</dd>
+                <dt>종류</dt>
+                <dd th:text="${terms.type.label}">이용약관</dd>
+                <dt>버전</dt>
+                <dd th:text="${terms.version}">2</dd>
+                <dt>시행일</dt>
+                <dd th:text="${terms.effectiveDate}">2026.12.20</dd>
+                <dt>등록 시각</dt>
+                <dd th:text="${terms.createdAt}">2026.12.11 10:00</dd>
+            </dl>
+        </section>
+
+        <h2 class="section-title">원문</h2>
+        <section class="card">
+            <div class="long-text" th:text="${terms.content}">원문</div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
