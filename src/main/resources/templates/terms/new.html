@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('약관 관리')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: sidebar('terms')}"></nav>
+    <main class="content">
+        <a class="back-link" th:href="@{/terms(type=${form.type})}">← 약관 목록</a>
+        <h1 th:text="|${form.type.label} 새 버전 등록|">이용약관 새 버전 등록</h1>
+        <p class="alert" role="alert" th:if="${notice}" th:text="${notice}">되돌릴 수 없음을 확인해 주세요.</p>
+        <form class="card panel" method="post" th:action="@{/terms}">
+            <input type="hidden" name="type" th:value="${form.type}">
+            <input type="hidden" name="token" th:value="${token}">
+            <div class="panel-body">
+                <ul class="notes">
+                    <li>등록하면 바로 지금 버전으로 공개되고, 다음 가입부터 이 버전에 동의한 것으로 남는다.</li>
+                    <li>수정·삭제·되돌리기는 없다. 잘못 올렸으면 고친 원문을 새 버전으로 다시 등록한다.</li>
+                    <li>시행일은 화면에 보이는 날짜다. 공개는 시행일과 상관없이 등록한 때 된다.</li>
+                </ul>
+                <label class="field" for="effectiveDate">시행일</label>
+                <input type="date" id="effectiveDate" name="effectiveDate" th:value="${form.effectiveDate}" required>
+                <label class="field" for="content">원문</label>
+                <!--/* 파서는 textarea 바로 뒤 첫 줄바꿈을 버린다. 원문 앞에 보호용 줄바꿈 하나를 둔다. */-->
+                <textarea id="content" name="content" rows="20" maxlength="50000" required
+                          th:text="|&#10;${form.content ?: ''}|"></textarea>
+                <p class="hint">최대 50,000자</p>
+                <label class="check"><input type="checkbox" name="confirm" value="true" required> 되돌릴 수 없음을 확인함</label>
+            </div>
+            <div class="panel-actions">
+                <button type="submit" class="button is-danger">새 버전 등록</button>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>
