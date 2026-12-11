@@ -134,8 +134,9 @@ class FaqControllerTest {
 
         assertThat(body(get("/faqs"))).contains("FAQ 없음", "전체 0", "노출 0", "숨김 0", "0건", "등록하면 바로 노출")
                 .contains("action=\"/faqs\"")
-                .containsPattern("<textarea id=\"question\" name=\"question\" rows=\"2\" maxlength=\"50\" required>")
-                .containsPattern("<textarea id=\"answer\" name=\"answer\" rows=\"10\" maxlength=\"500\" required>")
+                .containsPattern("<textarea id=\"question\" name=\"question\" rows=\"2\" maxlength=\"50\" required>\n</textarea>")
+                .containsPattern("<textarea id=\"answer\" name=\"answer\" rows=\"10\" maxlength=\"500\" required>\n</textarea>")
+                .doesNotContain("null")
                 .doesNotContain("id=\"visibility\"");
     }
 
@@ -152,7 +153,7 @@ class FaqControllerTest {
         assertThat(body(get("/faqs?id=faq000000001")))
                 .containsPattern("<tr class=\"is-selected\">\\s*<td><a href=\"/faqs\\?id=faq000000001\"")
                 .contains("<input type=\"hidden\" name=\"visible\" value=\"false\">", ">숨기기</button>",
-                        "개설자가 확인하면\n바로 바뀌어요.</textarea>");
+                        "required>\n개설자가 확인하면\n바로 바뀌어요.</textarea>");
     }
 
     @Test
@@ -306,6 +307,24 @@ class FaqControllerTest {
                 .contains("저장하지 못함", "action=\"/faqs/faq000000001\"", "고친 답변</textarea>")
                 .doesNotContain("바로 바뀌어요.</textarea>")
                 .containsPattern("<tr class=\"is-selected\">\\s*<td><a href=\"/faqs\\?id=faq000000001\"");
+    }
+
+    /** 파서는 textarea 바로 뒤 줄바꿈 하나를 버린다. 보호용 줄바꿈을 늘 앞에 두어 값의 첫 줄바꿈을 지킨다. */
+    @Test
+    void 줄바꿈으로_시작하는_답변은_다시_그린_폼에서도_첫_줄바꿈이_남는다() {
+        expect(BACKEND + "/faq000000001", HttpMethod.PATCH).andRespond(badRequest());
+        expectList(SHIPPING);
+
+        assertThat(body(post("/faqs/faq000000001").param("question", "q").param("answer", "\nx").exchange()))
+                .contains("maxlength=\"500\" required>\n\nx</textarea>", "maxlength=\"50\" required>\nq</textarea>");
+    }
+
+    @Test
+    void 줄바꿈으로_시작하는_기존_FAQ는_수정_폼에서_첫_줄바꿈이_남는다() {
+        expectList(faq("faq000000005", "q", "\\nx", true, "2026-12-05T06:00:00Z"));
+
+        assertThat(body(get("/faqs?id=faq000000005")))
+                .contains("maxlength=\"500\" required>\n\nx</textarea>", "maxlength=\"50\" required>\nq</textarea>");
     }
 
     @Test
