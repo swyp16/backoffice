@@ -10,7 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
- * 모든 오류를 상태 코드만 있는 화면 하나로 내린다.
+ * 403은 권한 안내 화면으로, 다른 오류는 상태 코드 화면으로 내린다.
  */
 @Controller
 class ErrorPageController implements ErrorController {
@@ -20,6 +20,9 @@ class ErrorPageController implements ErrorController {
         Object code = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         int status = code instanceof Integer value ? value : HttpStatus.NOT_FOUND.value();
         response.setStatus(status);
+        if (status == HttpStatus.FORBIDDEN.value()) {
+            return "denied";
+        }
         model.addAttribute("status", status);
         return "error";
     }

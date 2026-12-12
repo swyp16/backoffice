@@ -3,6 +3,7 @@ package kr.moadream.backoffice.auth;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 
+import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,7 +45,7 @@ class SecurityConfigTest {
         assertThat(mvc.get().uri("/denied"))
                 .hasStatus(HttpStatus.FORBIDDEN)
                 .hasHeader("Content-Security-Policy", SecurityConfig.CSP)
-                .bodyText().contains("접근 권한 없음");
+                .bodyText().contains("접근 권한이 없어요", "오류 코드 403", "홈으로");
     }
 
     @Test
@@ -59,6 +60,13 @@ class SecurityConfigTest {
         assertThat(mvc.get().uri("/error").accept(MediaType.APPLICATION_JSON))
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .bodyText().contains("요청 실패", "404").doesNotContain("Whitelabel", "timestamp", "path");
+    }
+
+    @Test
+    void 서블릿_403도_권한_없음_화면을_보인다() {
+        assertThat(mvc.get().uri("/error").requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 403))
+                .hasStatus(HttpStatus.FORBIDDEN)
+                .bodyText().contains("접근 권한이 없어요", "오류 코드 403");
     }
 
     @Test
