@@ -217,3 +217,9 @@
     <div class="long-text" th:text="${terms.content}">원문</div>
 </section>
 ```
+### 문의 목록과 권한 안내
+
+- 목록 너비 확보가 필요하면 `.split.is-proportional`을 사용해 우측 패널이 전체 너비의 40%를 넘지 않게 한다.
+- 열이 많은 표는 카드에 `.table-scroll`을 붙여 가로 스크롤을 허용한다.
+- 상세 패널 안의 본문과 답변에는 `.long-text.is-muted`를 적용해 줄바꿈을 보존한다.
+- 저장 결과와 중복 답변 안내는 `.notice-bar`, 단독 권한 안내의 이동 버튼은 `.notice-actions`를 쓴다.
