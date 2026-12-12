@@ -6,11 +6,11 @@
 
 ## 배포 영향
 
-- 필요한 backend 마이그레이션:
+- 필요한 backend 배포:
 - 설정·시크릿:
 - 화면 변경:
 
 ## 체크리스트
 
-- [ ] 엔티티가 바뀌었으면 backend의 마이그레이션이 production에 먼저 배포됐는지 봤다
+- [ ] 부르는 backend 관리자 API가 production에 먼저 배포됐는지 봤다
 - [ ] 새 설정·시크릿을 production 환경에 넣었다

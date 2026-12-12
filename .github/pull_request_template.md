@@ -12,5 +12,4 @@
 
 ## 체크리스트
 
-- [ ] 엔티티를 추가·변경했으면 backend의 마이그레이션과 맞는지 봤다
-- [ ] 테이블에 쓰는 기능을 만들었으면 backend `documents/coding-rules.md`의 테이블 쓰기 담당 표에 적었다
+- [ ] 새로 부르거나 바꾼 backend 관리자 API가 backend develop에 들어갔는지 봤다

@@ -48,11 +48,11 @@
   - 같은 브랜치에 연달아 push하면 최신 커밋만 배포된다.
 - 되돌리려면 이전에 성공한 실행의 `deploy-{브랜치}` 잡을 다시 돌린다.
 - 서버의 환경변수는 오너가 관리한다. 새 설정이 생기면 승격 전에 오너에게 알린다.
-- 엔티티가 바뀌는 변경은 backend의 마이그레이션이 같은 이름의 브랜치에 먼저 들어간 뒤에 올린다. CI는 같은 이름의 backend 브랜치 마이그레이션으로 테스트한다.
+- backend 관리자 API를 새로 부르거나 바꾸는 변경은 그 API가 같은 환경의 backend에 먼저 배포된 뒤에 승격한다.
 - `production` 배포가 성공하면 배포 잡이 태그 `v{YYYYMMDD}-{짧은 해시}`(한국 날짜)를 단다.
 - `/ff` 봇은 승격 PR에서 head 브랜치의 배포 체크(`deploy-develop`, `deploy-production`)도 본다. 배포되지 않은 커밋은 다음 브랜치로 승격되지 않는다.
 
 ## 알림
 
 - 디스코드 알림은 PR 생성, `develop`·`production`·`main` 반영, `v*` 태그 생성 때 간다(`.github/workflows/discord.yml`, 시크릿 `DISCORD_WEBHOOK_URL`). 배포 잡이 단 태그는 알리지 않는다.
-- `production`의 `deploy` 잡이 끝나면 결과(완료·실패)를 같은 시크릿으로 알린다. `check`가 실패해 배포 잡이 돌지 않으면 알리지 않는다.
+- `develop`·`production`에 push된 커밋의 `check`나 배포가 실패하거나 시간 초과로 중단되면 CI의 `notify` 잡이 같은 시크릿으로 알린다. `production`은 배포 완료도 알린다. 손으로 취소한 실행은 알리지 않는다.

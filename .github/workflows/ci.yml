@@ -26,12 +26,7 @@ jobs:
           distribution: temurin
           java-version: 25
           cache: gradle
-      # 테스트는 같은 이름의 backend 브랜치 마이그레이션으로 스키마를 만든다(../backend).
-      - name: backend 마이그레이션 받기
-        env:
-          BACKEND_REF: ${{ github.base_ref || github.ref_name }}
-        run: git clone -q --depth 1 --branch "$BACKEND_REF" https://github.com/swyp16/backend ../backend
-      # Checkstyle, ArchUnit, 테스트(Testcontainers), 실행 jar 빌드
+      # Checkstyle, ArchUnit, 테스트, 실행 jar 빌드
       - run: ./gradlew check bootJar
 
   # develop·production 에 반영되면 이미지를 GHCR 에 올리고 같은 이름의 서버에 배포한다.
@@ -103,17 +98,43 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" > /dev/null \
             || echo "::warning::태그 $tag 를 만들지 못했다"
 
+  # develop·production 에 push 된 커밋의 check·배포 실패·중단과 production 배포 완료를 알린다. /ff 봇은 notify 를 반영 조건에서 뺀다.
+  # timeout-minutes 로 끊긴 잡은 cancelled 가 되지만 실행이 취소된 것은 아니라 cancelled() 는 거짓이다. 이때는 '중단'으로 알린다.
+  # 손으로 취소한 실행은 !cancelled() 로 건너뛴다. 새 push 로 밀려난 대기 실행은 잡을 시작하지 않는다.
+  notify:
+    needs: [check, deploy]
+    if: >-
+      github.event_name == 'push' && !cancelled()
+      && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      || (github.ref_name == 'production' && needs.deploy.result == 'success'))
+    runs-on: ubuntu-latest
+    # 다음 push 실행은 이 잡이 끝나야 시작한다.
+    timeout-minutes: 2
+    permissions: {}
+    steps:
       - name: 디스코드 알림
-        if: always() && github.ref_name == 'production'
+        # 커밋 메시지는 jq 로만 다룬다. 제목은 첫 줄(\r, U+0085, U+2028, U+2029 도 줄 끝)을 200자까지 쓴다.
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          RESULT: ${{ job.status }}
+          CHECK: ${{ needs.check.result }}
+          DEPLOY: ${{ needs.deploy.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          set -eu
-          [ -n "${DISCORD_WEBHOOK_URL:-}" ] || exit 0
-          case "$RESULT" in success) result=완료 ;; *) result="실패($RESULT)" ;; esac
-          content=$(printf '[backoffice production 배포 %s] %s\n%s' "$result" "${GITHUB_SHA::7}" "$RUN_URL")
-          jq -n --arg content "$content" '{content: $content, allowed_mentions: {parse: []}}' \
-            | curl -fsS -H 'Content-Type: application/json' -d @- "$DISCORD_WEBHOOK_URL"
+          set -euo pipefail
+          if [ -z "${DISCORD_WEBHOOK_URL:-}" ]; then
+            echo "::notice::DISCORD_WEBHOOK_URL 시크릿이 없어 알림을 보내지 않는다"; exit 0
+          fi
+          case "$CHECK/$DEPLOY" in
+            failure/*) result="CI 실패" ;;
+            cancelled/*) result="CI 중단" ;;
+            success/failure) result="배포 실패" ;;
+            success/cancelled) result="배포 중단" ;;
+            success/success) result="배포 완료" ;;
+            *) result="CI $CHECK, 배포 $DEPLOY" ;;
+          esac
+          body=$(jq --arg head "[${GITHUB_REPOSITORY#*/} $GITHUB_REF_NAME $result] ${GITHUB_SHA::7}" --arg url "$RUN_URL" '
+            (.head_commit.message // "" | match("^[^\r\n\u0085\u2028\u2029]*").string[0:200]) as $title
+            | {content: "\($head)\(if $title == "" then "" else " " + $title end)\n\($url)", allowed_mentions: {parse: []}}' \
+            "$GITHUB_EVENT_PATH")
+          curl -fsS --max-time 20 -H 'Content-Type: application/json' --data-raw "$body" "$DISCORD_WEBHOOK_URL"

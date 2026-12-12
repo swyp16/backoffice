@@ -2,7 +2,6 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="|${title} · 모아드림 백오피스|">모아드림 백오피스</title>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
@@ -20,10 +19,12 @@
 <nav class="sidebar" aria-label="관리 메뉴" th:fragment="sidebar(active)">
     <span class="menu-item is-disabled" aria-disabled="true">문의 관리</span>
     <span class="menu-item is-disabled" aria-disabled="true">펀딩 관리</span>
-    <span class="menu-item is-disabled" aria-disabled="true">회원 관리</span>
-    <a class="menu-item" th:if="${@environment.getProperty('backoffice.faq.enabled', 'false').equalsIgnoreCase('true')}"
-       th:classappend="${active == 'faqs'} ? 'is-active' : ''"
-       th:attr="aria-current=${active == 'faqs' ? 'page' : null}" th:href="@{/faqs}">FAQ 관리</a>
+    <a class="menu-item" th:classappend="${active == 'members'} ? 'is-active'"
+       th:aria-current="${active == 'members'} ? 'page'" th:href="@{/members}">회원 관리</a>
+    <a class="menu-item" th:classappend="${active == 'faqs'} ? 'is-active'"
+       th:aria-current="${active == 'faqs'} ? 'page'" th:href="@{/faqs}">FAQ 관리</a>
+    <a class="menu-item" th:classappend="${active == 'terms'} ? 'is-active'"
+       th:aria-current="${active == 'terms'} ? 'page'" th:href="@{/terms}">약관 관리</a>
 </nav>
 </body>
 </html>

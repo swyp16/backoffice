@@ -23,6 +23,7 @@
 | | `--color-text-muted` | `#6b7684` | 보조 글자, 표 머리글 |
 | | `--color-text-inverse` | `#ffffff` | 어두운 바탕 위 글자 |
 | | `--color-border` | `#e5e8eb` | 테두리, 구분선 |
+| | `--color-danger` | `#8a3a62` | 되돌릴 수 없는 동작 버튼(Figma `color/error-text`) |
 | 글자 | `--text-xs` ~ `--text-xl` | 12, 14, 15, 17, 20px | 15px이 본문 |
 | 간격 | `--space-1` ~ `--space-8` | 4, 8, 12, 16, 20, 24, 32, 48px | |
 | 모서리 | `--radius-sm`, `-md`, `-lg`, `-pill` | 8, 10, 12, 999px | 선택 버튼, 입력칸·메뉴, 카드, 버튼·칩·배지 |
@@ -49,10 +50,11 @@
    </html>
    ```
 
-3. 왼쪽 메뉴에서 그 화면의 `<span class="menu-item is-disabled">`를 링크로 바꾼다. 공통 `sidebar`에는 현재 화면을 나타내는 인자(예: `sidebar('inquiries')`)를 전달하고, 해당 링크에 `is-active`와 `aria-current="page"`를 붙인다.
+3. 왼쪽 메뉴에서 그 화면의 `<span class="menu-item is-disabled">`를 링크로 바꾼다. `sidebar`는 지금 화면의 이름(예: `sidebar('members')`)을 받아, 같은 이름의 링크에 `is-active`와 `aria-current="page"`를 붙인다.
 
    ```html
-   <a class="menu-item is-active" aria-current="page" th:href="@{/inquiries}">문의 관리 <span class="count">5</span></a>
+   <a class="menu-item" th:classappend="${active == 'members'} ? 'is-active'"
+      th:aria-current="${active == 'members'} ? 'page'" th:href="@{/members}">회원 관리</a>
    ```
 
 4. 로그인, 권한 없음, 오류처럼 한 줄만 보이는 화면은 레이아웃 없이 `<main class="notice">`에 제목만 둔다.
@@ -63,11 +65,12 @@
 
 ```html
 <button type="submit" class="button is-primary">저장</button>
+<button type="submit" class="button is-danger">탈퇴 처리</button>
 <button type="reset" class="button">변경 취소</button>
 <button type="submit" class="link-button">로그아웃</button>
 ```
 
-링크도 같은 모양이 필요하면 `<a class="button">`을 쓴다.
+링크도 같은 모양이 필요하면 `<a class="button">`을 쓴다. `is-danger`는 되돌릴 수 없는 동작에만 쓰고, 폼에 확인 체크(`required`)를 함께 둔다.
 
 ### 배지와 개수
 
@@ -134,8 +137,6 @@
 
 `split`은 왼쪽 목록과 오른쪽 패널(`--panel-width`)로 나눈다. 패널은 본문(`panel-body`)과 아래 버튼 줄(`panel-actions`)로 이뤄진다.
 
-`workspace`는 목록과 패널을 본문 높이에 맞춘다. `split`과 함께 쓰면 좁은 화면에서 목록과 패널을 세로로 배치한다. `panel-meta`는 패널 제목 위에 수정일 같은 보조 정보를 표시한다.
-
 ```html
 <div class="split">
     <section class="card">…표…</section>
@@ -168,10 +169,51 @@
 
 `options`는 라디오를 버튼처럼 보이게 한다. 키보드로 고를 수 있고, 고른 것에 강조색이 든다. 화면에 보이지 않아야 하는 라벨에는 `sr-only`를 붙인다.
 
-`form-field`는 레이블과 입력을 묶고 다음 입력과의 간격을 준다. `table-card` 안에서 `table-title`은 긴 제목을 말줄임하고 `nowrap`은 번호와 날짜를 한 줄로 유지한다. 행에 `is-muted`를 붙이면 숨김 상태를 흐리게 표시한다.
+### 표 아래 줄과 페이지
+
+건수는 왼쪽, 페이지 링크는 오른쪽이다. 페이지가 하나면 링크를 두지 않는다. 없는 페이지를 열면 마지막 페이지로 가는 링크를 둔다.
+
+```html
+<div class="list-footer">
+    <span class="muted">27명</span>
+    <nav class="pagination" aria-label="페이지">
+        <a href="/members">이전</a>
+        <a class="is-active" aria-current="page" href="/members?page=2">2</a>
+    </nav>
+</div>
+```
+
+### 상세 화면
+
+목록으로 돌아가는 링크, 제목 줄, 항목 표(`details`), 절 제목(`section-title`)으로 만든다.
+
+```html
+<a class="back-link" th:href="@{/members}">← 회원 목록</a>
+<h1 class="title-row">김유나 <span class="badge is-soft">활동</span></h1>
+<section class="card">
+    <dl class="details">
+        <dt>회원 ID</dt>
+        <dd class="mono">aB3dE5fG7hJ9</dd>
+    </dl>
+</section>
+<h2 class="section-title">연 펀딩 <span class="badge is-outline">목업</span></h2>
+```
+
+안내 목록은 `notes`, 체크 하나는 `check`, ID 같은 고정폭 글자는 `mono`를 쓴다.
 
 ### 보조 글자
 
 ```html
 <p class="muted">Q-1035 · 송금 및 입금 확인 · 11.19 18:47</p>
+```
+
+### 긴 글과 안내
+
+줄바꿈이 있는 긴 글(약관 원문)은 `long-text`에 `th:text`로 넣는다. 줄바꿈과 공백이 그대로 보인다. 폼 오류나 놓치면 안 되는 상태는 `alert`로 보인다. 날짜는 `<input type="date">`를 쓴다.
+
+```html
+<p class="alert">등록 전에는 회원 가입이 되지 않음</p>
+<section class="card">
+    <div class="long-text" th:text="${terms.content}">원문</div>
+</section>
 ```
