@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('펀딩 관리')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="shell">
+    <nav th:replace="~{fragments/layout :: sidebar('fundings')}"></nav>
+    <main class="content">
+        <a class="back-link" th:href="@{/fundings}">← 펀딩 목록</a>
+        <h1 class="title-row">
+            <span th:text="|${funding.recipientName}에게 주는 펀딩|">지윤에게 주는 펀딩</span>
+            <span class="badge" th:classappend="${funding.status.badge}" th:text="${funding.status.label}">진행 중</span>
+        </h1>
+
+        <section class="card">
+            <dl class="details">
+                <dt>펀딩 ID</dt>
+                <dd class="mono" th:text="${funding.id}">aB3dE5fG7hJ9</dd>
+                <dt>유형</dt>
+                <dd th:text="${funding.type}">친구 몰래</dd>
+                <dt>받는 사람</dt>
+                <dd th:text="${funding.recipientName}">지윤</dd>
+                <dt>개설자</dt>
+                <dd class="mono"><a th:href="@{/members/{id}(id=${funding.ownerId})}" th:text="${funding.ownerId}">Zx8Yw7Vu6Ts5</a></dd>
+                <dt>목표 금액</dt>
+                <dd th:text="|${#numbers.formatInteger(funding.goalAmount, 1, 'COMMA')}원|">189,000원</dd>
+                <dt>마감일</dt>
+                <dd th:text="${funding.endDate}">2026.12.24</dd>
+                <dt>기간 연장</dt>
+                <dd th:text="|${funding.extensionCount}회|">0회</dd>
+                <dt>개설 일시</dt>
+                <dd th:text="${funding.openedAt}">2026.12.03 11:00</dd>
+                <dt>취소 일시</dt>
+                <dd th:text="${funding.canceledAt} ?: '-'">-</dd>
+                <dt>참여코드</dt>
+                <dd class="mono" th:text="${funding.participationCode}">MOA006</dd>
+            </dl>
+        </section>
+
+        <h2 class="section-title">받을 계좌</h2>
+        <p class="muted">계좌번호와 예금주는 일부만 보인다.</p>
+        <section class="card">
+            <dl class="details">
+                <dt>은행 코드</dt>
+                <dd class="mono" th:text="${funding.bankCode}">004</dd>
+                <dt>계좌번호</dt>
+                <dd class="mono" th:text="${funding.maskedAccountNumber}">******7890</dd>
+                <dt>예금주</dt>
+                <dd th:text="${funding.maskedHolderName}">김**</dd>
+            </dl>
+        </section>
+
+        <h2 class="section-title">상품</h2>
+        <section class="card">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">상품 이름</th>
+                    <th scope="col">가격</th>
+                    <th scope="col">판매처</th>
+                    <th scope="col">상품 주소</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${funding.items}">
+                    <td th:text="${item.name}">무선 헤드폰</td>
+                    <td th:text="|${#numbers.formatInteger(item.price, 1, 'COMMA')}원|">159,000원</td>
+                    <td th:text="${item.storeName} ?: '-'">모아스토어</td>
+                    <td th:text="${item.url} ?: '-'">https://example.com/products/headphone</td>
+                </tr>
+                <tr th:if="${funding.items.isEmpty()}">
+                    <td class="empty" colspan="4">상품 없음</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <h2 class="section-title">참여자와 입금 상태</h2>
+        <p class="muted">참여 저장(14-65)이 들어오면 이 펀딩의 참여자, 모인 금액, 입금 상태를 보여준다.</p>
+    </main>
+</div>
+</body>
+</html>
